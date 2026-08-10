@@ -16,18 +16,21 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 7
     database_url: str = "postgresql+asyncpg://flashly:flashly@localhost:5432/flashly"
+    gemini_model: str = "gemini-3.5-flash"#"gemini-flash-latest"#"gemini-2.5-flash"
     redis_url: str = "redis://localhost:6379/0"
     gemini_api_key: str | None = None
     openai_api_key: str | None = None
     ollama_base_url: str = "http://localhost:11434"
+    newsapi_key: str | None = None
+    newsapi_base_url: str = "https://newsapi.org/v2"
     cors_allow_origins: List[str] = Field(default_factory=lambda: ["*"])
     trusted_hosts: List[str] = Field(default_factory=lambda: ["*"])
 
     model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=True,
-    )
+    env_file=".env",
+    env_file_encoding="utf-8",
+    case_sensitive=False,
+)
 
 
 settings = Settings()

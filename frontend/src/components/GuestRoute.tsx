@@ -13,7 +13,7 @@ function GuestRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (user) {
-    return <Navigate to="/news" replace />;
+    return <Navigate to="/news-feed" replace />;
   }
 
   return <>{children}</>;

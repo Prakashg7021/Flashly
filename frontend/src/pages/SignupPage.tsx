@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Card, inputClassName } from '../components/ui';
+import { signup } from '../services/auth';
 
 function SignupPage() {
   const navigate = useNavigate();
@@ -125,41 +126,11 @@ function SignupPage() {
       setErrors({});
 
 
-      const response = await fetch(
-        'http://127.0.0.1:8000/api/auth/signup',
-        {
-          method: 'POST',
-
-          headers: {
-            'Content-Type': 'application/json',
-          },
-
-          body: JSON.stringify({
-
-            full_name: form.fullName,
-
-            email: form.email,
-
-            password: form.password,
-
-          }),
-        }
-      );
-
-
-      const data = await response.json();
-
-
-      if (!response.ok) {
-
-        setErrors({
-          api:
-            data.message ||
-            'Signup failed. Please try again.',
-        });
-
-        return;
-      }
+      await signup({
+        full_name: form.fullName,
+        email: form.email,
+        password: form.password,
+      });
 
 
       setSuccess(
@@ -174,13 +145,13 @@ function SignupPage() {
       }, 2000);
 
 
-    } catch (error) {
+    } catch (error: any) {
 
       setErrors({
-
         api:
-          'Unable to connect with server.',
-
+          error.response?.data?.detail?.message ||
+          error.response?.data?.message ||
+          'Signup failed. Please try again.',
       });
 
     }
@@ -231,7 +202,7 @@ function SignupPage() {
 
 
             <p className="mt-1 text-sm text-slate-400">
-              It’s quick and free
+              It's quick and free
             </p>
 
           </div>
@@ -266,10 +237,10 @@ function SignupPage() {
 
               value={form.fullName}
 
-              onChange={(e)=>
+              onChange={(e) =>
                 setForm({
                   ...form,
-                  fullName:e.target.value
+                  fullName: e.target.value
                 })
               }
 
@@ -301,10 +272,10 @@ function SignupPage() {
 
               value={form.email}
 
-              onChange={(e)=>
+              onChange={(e) =>
                 setForm({
                   ...form,
-                  email:e.target.value
+                  email: e.target.value
                 })
               }
 
@@ -338,16 +309,16 @@ function SignupPage() {
 
                 type={
                   showPassword
-                  ? 'text'
-                  : 'password'
+                    ? 'text'
+                    : 'password'
                 }
 
                 value={form.password}
 
-                onChange={(e)=>
+                onChange={(e) =>
                   setForm({
                     ...form,
-                    password:e.target.value
+                    password: e.target.value
                   })
                 }
 
@@ -370,8 +341,8 @@ function SignupPage() {
 
                 {
                   showPassword
-                  ? 'Hide'
-                  : 'Show'
+                    ? 'Hide'
+                    : 'Show'
                 }
 
               </button>
@@ -407,16 +378,23 @@ function SignupPage() {
 
               value={form.confirmPassword}
 
-              onChange={(e)=>
+              onChange={(e) =>
                 setForm({
                   ...form,
-                  confirmPassword:e.target.value
+                  confirmPassword: e.target.value
                 })
               }
 
               className={inputClassName}
 
             />
+
+            {
+              errors.confirmPassword &&
+              <p className="text-sm text-rose-400">
+                {errors.confirmPassword}
+              </p>
+            }
 
           </div>
 
@@ -432,10 +410,10 @@ function SignupPage() {
 
               checked={form.terms}
 
-              onChange={(e)=>
+              onChange={(e) =>
                 setForm({
                   ...form,
-                  terms:e.target.checked
+                  terms: e.target.checked
                 })
               }
 
@@ -445,6 +423,13 @@ function SignupPage() {
             I agree to Terms & Conditions and Privacy Policy.
 
           </label>
+
+          {
+            errors.terms &&
+            <p className="text-sm text-rose-400">
+              {errors.terms}
+            </p>
+          }
 
 
 
@@ -479,8 +464,8 @@ function SignupPage() {
 
             {
               loading
-              ? 'Creating account...'
-              : 'Create account'
+                ? 'Creating account...'
+                : 'Create account'
             }
 
           </button>

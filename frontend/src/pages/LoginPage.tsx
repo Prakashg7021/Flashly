@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Card, inputClassName } from '../components/ui';
-import { login, persistAuthToken } from '../services/auth';
+import { login as loginApi } from '../services/auth';
+import { useAuth } from '../contexts/AuthContext';
 
 function LoginPage() {
-  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [form, setForm] = useState({
     email: '',
@@ -49,23 +50,17 @@ function LoginPage() {
       setLoading(true);
       setMessage('');
 
-      const response = await login({
+      const response = await loginApi({
         email: form.email,
         password: form.password,
       });
 
-
       if (response.data.access_token) {
-        persistAuthToken(response.data.access_token);
+        await login(response.data.access_token, response.data.user);
+        setMessage('Login successful');
+      } else {
+        setMessage('Login failed: no token received');
       }
-
-
-      setMessage('Login successful');
-
-      setTimeout(() => {
-        navigate('/profile');
-      }, 500);
-
 
     } catch (error: any) {
 
@@ -137,10 +132,10 @@ function LoginPage() {
 
             <input
               value={form.email}
-              onChange={(e)=>
+              onChange={(e) =>
                 setForm({
                   ...form,
-                  email:e.target.value
+                  email: e.target.value
                 })
               }
               className={inputClassName}
@@ -170,16 +165,16 @@ function LoginPage() {
               <input
                 type={
                   showPassword
-                  ? 'text'
-                  : 'password'
+                    ? 'text'
+                    : 'password'
                 }
 
                 value={form.password}
 
-                onChange={(e)=>
+                onChange={(e) =>
                   setForm({
                     ...form,
-                    password:e.target.value
+                    password: e.target.value
                   })
                 }
 
@@ -191,7 +186,7 @@ function LoginPage() {
 
               <button
                 type="button"
-                onClick={()=>
+                onClick={() =>
                   setShowPassword(!showPassword)
                 }
 
@@ -199,8 +194,8 @@ function LoginPage() {
               >
                 {
                   showPassword
-                  ? 'Hide'
-                  : 'Show'
+                    ? 'Hide'
+                    : 'Show'
                 }
 
               </button>
@@ -226,8 +221,8 @@ function LoginPage() {
 
             {
               loading
-              ? 'Signing in...'
-              : 'Login'
+                ? 'Signing in...'
+                : 'Login'
             }
 
           </button>

@@ -5,7 +5,7 @@ import { clearAuthToken, getCurrentUser, isAuthenticated, persistAuthToken, type
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
-  login: (token: string, user: AuthUser) => void;
+  login: (token: string, user?: AuthUser) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
