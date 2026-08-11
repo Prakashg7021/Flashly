@@ -1,5 +1,5 @@
 from datetime import datetime
-
+import json
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -76,6 +76,7 @@ async def fetch_and_store_news(
             source_name=(item.get("source") or {}).get("name"),
             image_url=item.get("urlToImage"),
             published_at=_parse_published_at(item.get("publishedAt")),
+            key_points=json.dumps(rewritten.get("key_points", [])),
         )
 
         saved_count += 1

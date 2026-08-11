@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
+from app.services.scheduler_service import start_scheduler, stop_scheduler
 from app.api import router as api_router
 from app.api.routes.health import router as health_router
 from app.config.settings import settings
@@ -21,14 +21,14 @@ from app.db.base import Base
 from app.db.session import engine
 from app.db.models import user
 from app.db.models import news
-
+from app.db.models import saved_article
+from app.db.models import read_history 
 # @asynccontextmanager
 # async def lifespan(app: FastAPI):
 #     setup_logging()
 #     logger.info("Starting %s", settings.app_name)
 #     yield
 #     logger.info("Shutting down %s", settings.app_name)
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
@@ -39,9 +39,26 @@ async def lifespan(app: FastAPI):
 
     logger.info("Database tables created")
 
+    start_scheduler()
+
     yield
 
+    stop_scheduler()
     logger.info("Shutting down %s", settings.app_name)
+
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     setup_logging()
+#     logger.info("Starting %s", settings.app_name)
+
+#     async with engine.begin() as conn:
+#         await conn.run_sync(Base.metadata.create_all)
+
+#     logger.info("Database tables created")
+
+#     yield
+
+#     logger.info("Shutting down %s", settings.app_name)
 def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,

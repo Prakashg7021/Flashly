@@ -3,7 +3,7 @@ import AppLayout from './layouts/AppLayout';
 
 import GuestRoute from './components/GuestRoute';
 import ProtectedRoute from './components/ProtectedRoute';
-
+import ArticleDetailPage from './pages/ArticleDetailPage';
 import CategoriesPage from './pages/CategoriesPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HomePage from './pages/HomePage';
@@ -58,7 +58,14 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path="/article/:id"
+          element={
+            <ProtectedRoute>
+              <ArticleDetailPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/saved"
           element={

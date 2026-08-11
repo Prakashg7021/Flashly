@@ -19,11 +19,10 @@ def get_client() -> genai.Client:
 def rewrite_article(title: str, description: str | None, content: str | None) -> dict:
     """
     Sends raw news data to Gemini and asks it to return a clean,
-    concise, rewritten title + summary as JSON.
-    Falls back to raw title/description if Gemini fails for any reason
-    (quota exceeded, network error, bad response, etc).
+    concise, rewritten title, summary, and key points as JSON.
+    Falls back to raw title/description if Gemini fails for any reason.
     """
-    fallback = {"title": title, "summary": description or ""}
+    fallback = {"title": title, "summary": description or "", "key_points": []}
 
     try:
         client = get_client()
@@ -35,9 +34,10 @@ def rewrite_article(title: str, description: str | None, content: str | None) ->
         prompt = f"""You are a news editor. Rewrite the following news article
 into a clean, neutral, easy-to-read format.
 
-Return ONLY valid JSON with exactly these two keys:
+Return ONLY valid JSON with exactly these three keys:
 - "title": a clear, concise headline (max 15 words)
 - "summary": a 2-3 sentence summary of the article
+- "key_points": an array of 3 to 4 short strings, each a key takeaway from the article (max 15 words each)
 
 Do not include markdown formatting, backticks, or any extra text.
 
@@ -45,14 +45,11 @@ Article:
 {raw_text}
 """
 
-        # response = client.models.generate_content(
-        #     model="gemini-2.5-flash",
-        #     contents=prompt,
-        # )
         response = client.models.generate_content(
             model=settings.gemini_model,
             contents=prompt,
         )
+
         text = response.text.strip()
 
         if text.startswith("```"):
@@ -64,6 +61,7 @@ Article:
         return {
             "title": parsed.get("title", title),
             "summary": parsed.get("summary", description or ""),
+            "key_points": parsed.get("key_points", []),
         }
 
     except genai_errors.ClientError as e:

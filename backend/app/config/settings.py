@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     newsapi_base_url: str = "https://newsapi.org/v2"
     cors_allow_origins: List[str] = Field(default_factory=lambda: ["*"])
     trusted_hosts: List[str] = Field(default_factory=lambda: ["*"])
-
+    news_fetch_interval_hours: int = 3
     model_config = SettingsConfigDict(
     env_file=".env",
     env_file_encoding="utf-8",

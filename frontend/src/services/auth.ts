@@ -68,3 +68,22 @@ export function clearAuthToken() {
 export function isAuthenticated() {
   return Boolean(localStorage.getItem('flashly_access_token'));
 }
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  full_name?: string | null;
+  bio?: string | null;
+  preferred_categories?: string[];
+  is_verified: boolean;
+  created_at?: string;
+}
+
+export async function updateProfile(payload: {
+  full_name?: string;
+  bio?: string;
+  preferred_categories?: string[];
+}) {
+  const response = await authApi.patch<AuthResponse>('/me', payload);
+  return response.data;
+}

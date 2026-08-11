@@ -47,6 +47,11 @@ class VerifyEmailRequest(BaseModel):
 class ResendVerificationRequest(BaseModel):
     email: EmailStr
 
+class UpdateProfileRequest(BaseModel):
+    full_name: str | None = None
+    bio: str | None = None
+    preferred_categories: list[str] | None = None
+
 
 async def get_auth_service(session: AsyncSession = Depends(get_session)) -> AuthService:
     return AuthService(UserRepository(session))
@@ -160,12 +165,55 @@ async def get_me(current_user: User = Depends(get_current_user)) -> dict[str, An
                 "id": current_user.id,
                 "email": current_user.email,
                 "full_name": current_user.full_name,
+                "bio": current_user.bio,
+                "preferred_categories": (
+                    current_user.preferred_categories.split(",")
+                    if current_user.preferred_categories
+                    else []
+                ),
                 "is_verified": current_user.is_verified,
                 "created_at": current_user.created_at,
             }
         },
     )
 
+
+@router.patch("/me")
+async def update_me(
+    payload: UpdateProfileRequest,
+    current_user: User = Depends(get_current_user),
+    auth_service: AuthService = Depends(get_auth_service),
+) -> dict[str, Any]:
+
+    if payload.full_name is not None:
+        current_user.full_name = payload.full_name
+
+    if payload.bio is not None:
+        current_user.bio = payload.bio
+
+    if payload.preferred_categories is not None:
+        current_user.preferred_categories = ",".join(payload.preferred_categories)
+
+    await auth_service.user_repository.update(current_user)
+
+    return _success_response(
+        "Profile updated successfully",
+        {
+            "user": {
+                "id": current_user.id,
+                "email": current_user.email,
+                "full_name": current_user.full_name,
+                "bio": current_user.bio,
+                "preferred_categories": (
+                    current_user.preferred_categories.split(",")
+                    if current_user.preferred_categories
+                    else []
+                ),
+                "is_verified": current_user.is_verified,
+                "created_at": current_user.created_at,
+            }
+        },
+    )
 @router.post("/verify-email")
 async def verify_email(payload: VerifyEmailRequest, auth_service: AuthService = Depends(get_auth_service)) -> dict[str, Any]:
     try:
